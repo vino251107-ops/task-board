@@ -1,29 +1,25 @@
 
-import Database from "better-sqlite3";
-import path from "path";
-import fs from "fs";
+import { neon } from "@neondatabase/serverless";
 
-const dataDir = path.join(process.cwd(), "data");
+const databaseUrl = process.env.DATABASE_URL;
 
-if (!fs.existsSync(dataDir)) {
-  fs.mkdirSync(dataDir, { recursive: true });
+if (!databaseUrl) {
+  throw new Error("DATABASE_URL is not configured");
 }
 
-const dbPath = path.join(dataDir, "tasks.db");
+const sql = neon(databaseUrl);
 
-const db = new Database(dbPath);
+export async function initializeDatabase() {
+  await sql`
+    CREATE TABLE IF NOT EXISTS tasks (
+      id SERIAL PRIMARY KEY,
+      title TEXT NOT NULL,
+      description TEXT DEFAULT '',
+      priority TEXT NOT NULL DEFAULT 'Low',
+      status TEXT NOT NULL DEFAULT 'To Do',
+      created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+    )
+  `;
+}
 
-db.pragma("journal_mode = WAL");
-
-db.exec(`
-  CREATE TABLE IF NOT EXISTS tasks (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL,
-    description TEXT DEFAULT '',
-    priority TEXT NOT NULL DEFAULT 'Low',
-    status TEXT NOT NULL DEFAULT 'To Do',
-    created_at TEXT DEFAULT CURRENT_TIMESTAMP
-  )
-`);
-
-export default db;
+export default sql;

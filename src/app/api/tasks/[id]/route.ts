@@ -1,6 +1,6 @@
 
 import { NextResponse } from "next/server";
-import db from "@/lib/db";
+import sql, { initializeDatabase } from "@/lib/db";
 
 const validStatuses = ["To Do", "In Progress", "Completed"];
 const validPriorities = ["Low", "Medium", "High"];
@@ -15,6 +15,8 @@ export async function PATCH(
   { params }: Context
 ) {
   try {
+    await initializeDatabase();
+
     const { id: idText } = await params;
     const id = Number(idText);
 
@@ -37,7 +39,7 @@ export async function PATCH(
           { status: 400 }
         );
       }
-      fields.push("status = ?");
+      fields.push(`status = $${values.length + 1}`);
       values.push(body.status);
     }
 
@@ -48,7 +50,7 @@ export async function PATCH(
           { status: 400 }
         );
       }
-      fields.push("priority = ?");
+      fields.push(`priority = $${values.length + 1}`);
       values.push(body.priority);
     }
 
@@ -63,7 +65,7 @@ export async function PATCH(
           { status: 400 }
         );
       }
-      fields.push("title = ?");
+      fields.push(`title = $${values.length + 1}`);
       values.push(body.title.trim());
     }
 
@@ -77,7 +79,7 @@ export async function PATCH(
           { status: 400 }
         );
       }
-      fields.push("description = ?");
+      fields.push(`description = $${values.length + 1}`);
       values.push(body.description.trim());
     }
 
@@ -90,26 +92,27 @@ export async function PATCH(
 
     values.push(id);
 
-    const result = db.prepare(
-      `UPDATE tasks SET ${fields.join(", ")} WHERE id = ?`
-    ).run(...values);
+    const result = await sql.query(
+      `UPDATE tasks SET ${fields.join(", ")}
+       WHERE id = $${values.length}
+       RETURNING *`,
+      values
+    );
 
-    if (result.changes === 0) {
+    if (result.length === 0) {
       return NextResponse.json(
         { error: "Task not found" },
         { status: 404 }
       );
     }
 
-    const task = db.prepare(
-      "SELECT * FROM tasks WHERE id = ?"
-    ).get(id);
+    return NextResponse.json(result[0]);
+  } catch (error) {
+    console.error("PATCH task error:", error);
 
-    return NextResponse.json(task);
-  } catch {
     return NextResponse.json(
       { error: "Unable to update task" },
-      { status: 400 }
+      { status: 500 }
     );
   }
 }
@@ -120,6 +123,8 @@ export async function DELETE(
   { params }: Context
 ) {
   try {
+    await initializeDatabase();
+
     const { id: idText } = await params;
     const id = Number(idText);
 
@@ -130,19 +135,25 @@ export async function DELETE(
       );
     }
 
-    const result = db.prepare(
-      "DELETE FROM tasks WHERE id = ?"
-    ).run(id);
+    const result = await sql`
+      DELETE FROM tasks
+      WHERE id = ${id}
+      RETURNING id
+    `;
 
-    if (result.changes === 0) {
+    if (result.length === 0) {
       return NextResponse.json(
         { error: "Task not found" },
         { status: 404 }
       );
     }
 
-    return NextResponse.json({ message: "Task deleted successfully" });
-  } catch {
+    return NextResponse.json({
+      message: "Task deleted successfully"
+    });
+  } catch (error) {
+    console.error("DELETE task error:", error);
+
     return NextResponse.json(
       { error: "Unable to delete task" },
       { status: 500 }
