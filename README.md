@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Full Stack Task Board Application
 
-## Getting Started
+## Project Overview
+The Task Board is a full-stack web application designed to organize tasks and track their progress. Users can create, view, edit, delete, and move tasks between different workflow stages.
 
-First, run the development server:
+## Technologies Used
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Frontend:** Next.js, React, TypeScript, Tailwind CSS
+- **Backend:** Node.js, Next.js API Routes
+- **Database:** SQLite
+- **SQL Library:** better-sqlite3
+- **Version Control:** Git and GitHub
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Main Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Create new tasks.
+- View all tasks.
+- Edit task titles.
+- Delete tasks.
+- Set task priorities: Low, Medium, High.
+- Move tasks between To Do, In Progress, and Completed.
+- Search tasks.
+- Validate task inputs.
+- Store task records in SQLite.
+- Preserve tasks after refreshing the page.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Application Architecture
 
-## Learn More
+1. Frontend: Provides the user interface.
+2. Backend: Handles API requests and business logic.
+3. Database: SQLite stores task records persistently.
 
-To learn more about Next.js, take a look at the following resources:
+## API Endpoints
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /api/tasks | Retrieve tasks |
+| POST | /api/tasks | Create a task |
+| PATCH | /api/tasks/[id] | Update a task |
+| DELETE | /api/tasks/[id] | Delete a task |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Database Structure
 
-## Deploy on Vercel
+Table: `tasks`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- id
+- title
+- description
+- priority
+- status
+- created_at
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Installation and Setup
+
+1. Install Node.js.
+2. Clone this repository.
+3. Open the project folder in VS Code.
+4. Install dependencies:
+
+   `npm install`
+
+5. Start the development server:
+
+   `npm run dev`
+
+6. Open http://localhost:3000 in your browser.
+
+The SQLite database is automatically created in the local `data` folder when the application starts.
+
+## Testing
+
+The following workflows have been tested:
+
+- Task creation
+- Task editing
+- Task deletion
+- Task status updates
+- Database persistence after refresh
+- Empty-title validation
+
+## Project Type
+
+Full Stack Development – Individual Assessment
+
+**Note:** This version uses a local SQLite database for demonstration. A hosted database is needed for persistent storage in a public serverless deployment.
